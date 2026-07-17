@@ -481,6 +481,39 @@
         }
         .reveal.visible { opacity: 1; transform: translateY(0); }
 
+        /* ── SCROLL INDICATOR ── */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 90;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            animation: bounce 2.2s ease-in-out infinite;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .scroll-indicator:hover {
+            border-color: var(--accent-border);
+            color: var(--accent);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(168, 146, 110, 0.15);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+
         /* ── RESPONSIVE ── */
         @media (max-width: 768px) {
             .hero { padding: 110px 20px 60px; }
@@ -496,6 +529,7 @@
             nav { padding: 16px 20px; }
         }
     </style>
+<base target="_blank">
 </head>
 <body>
 
@@ -504,6 +538,11 @@
         <a href="#" class="logo">Vant<span>i</span>x</a>
         <a href="#final-cta" class="nav-cta">Réserver un appel</a>
     </nav>
+
+    <!-- SCROLL INDICATOR -->
+    <a href="#problem" class="scroll-indicator" aria-label="Scroll down">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+    </a>
 
     <!-- HERO -->
     <section class="hero">
@@ -583,7 +622,7 @@
     <section id="solution" class="solution-bg">
         <div class="section-header reveal">
             <div class="section-label">La solution</div>
-            <h2 class="section-title">Un agent IA qui travaille quand vous dormez</h2>
+            <h2 class="section-title">Un agent IA disponible à tout moment</h2>
             <p class="section-subtitle">Branché directement sur vos publicités Meta. Zéro maintenance. Zéro complexité technique.</p>
         </div>
         <div class="solution-steps">
