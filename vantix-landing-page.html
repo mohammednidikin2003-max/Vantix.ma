@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vantix — Ne laissez plus aucun parent s'échapper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0B0B0D;
+            --bg-secondary: #111114;
+            --bg-card: #16161A;
+            --bg-card-hover: #1A1A20;
+            --bg-card-active: #1E1E26;
+            --text-primary: #F0F0F5;
+            --text-secondary: #9A9AA8;
+            --text-muted: #5C5C6A;
+            --text-dim: #3D3D4A;
+            --accent: #A8926E;
+            --accent-soft: rgba(168, 146, 110, 0.08);
+            --accent-border: rgba(168, 146, 110, 0.2);
+            --border: rgba(255, 255, 255, 0.04);
+            --border-hover: rgba(255, 255, 255, 0.08);
+            --border-subtle: rgba(255, 255, 255, 0.02);
+            --success: #7EBF8E;
+            --success-soft: rgba(126, 191, 142, 0.1);
+            --danger: #D47373;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::selection { background: var(--accent); color: var(--bg-primary); }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 20px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: var(--transition);
+        }
+        nav.scrolled {
+            background: rgba(11, 11, 13, 0.85);
+            backdrop-filter: blur(24px) saturate(1.3);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.5rem; font-weight: 700; color: var(--text-primary);
+            letter-spacing: -0.03em; text-decoration: none;
+        }
+        .logo span { color: var(--accent); }
+        .nav-cta {
+            font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
+            color: var(--bg-primary); background: var(--accent);
+            padding: 10px 22px; border-radius: 100px; text-decoration: none;
+            transition: var(--transition); border: none; cursor: pointer;
+        }
+        .nav-cta:hover { 
+            transform: translateY(-1px); 
+            box-shadow: 0 6px 20px rgba(168, 146, 110, 0.2); 
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            padding: 140px 24px 100px; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: -20%; left: 50%; transform: translateX(-50%);
+            width: 900px; height: 900px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(168,146,110,0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(168,146,110,0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--accent-soft); border: 1px solid var(--accent-border);
+            color: var(--accent); font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.06em; text-transform: uppercase;
+            padding: 7px 16px; border-radius: 100px; margin-bottom: 36px;
+            animation: fadeInUp 0.8s ease-out both;
+            backdrop-filter: blur(8px);
+        }
+        .hero-badge .dot {
+            width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+        .hero h1 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+            font-weight: 700; line-height: 1.08; letter-spacing: -0.03em;
+            max-width: 800px; margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease-out 0.12s both;
+        }
+        .hero h1 em { 
+            color: var(--accent); 
+            font-style: normal; 
+            font-weight: 700;
+        }
+        .hero-sub {
+            font-size: clamp(0.95rem, 1.8vw, 1.1rem); 
+            color: var(--text-secondary);
+            max-width: 520px; margin-bottom: 40px; font-weight: 400;
+            animation: fadeInUp 0.8s ease-out 0.25s both;
+            line-height: 1.7;
+        }
+        .hero-offer-bar {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+            margin-bottom: 44px; animation: fadeInUp 0.8s ease-out 0.38s both;
+        }
+        .offer-pill {
+            background: var(--bg-card); 
+            border: 1px solid var(--border);
+            padding: 9px 20px; border-radius: 100px; font-size: 0.85rem;
+            color: var(--text-secondary); font-weight: 500;
+            transition: var(--transition);
+        }
+        .offer-pill strong { color: var(--text-primary); font-weight: 600; }
+        .offer-pill:hover { border-color: var(--border-hover); background: var(--bg-card-hover); }
+
+        .hero-cta-group {
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+            animation: fadeInUp 0.8s ease-out 0.5s both;
+        }
+        .btn-primary {
+            font-family: 'Inter', sans-serif; font-size: 0.92rem; font-weight: 600;
+            color: var(--bg-primary); background: var(--accent);
+            padding: 15px 36px; border-radius: 100px; text-decoration: none;
+            border: none; cursor: pointer; transition: var(--transition);
+            letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(168, 146, 110, 0.22);
+        }
+        .btn-secondary {
+            font-size: 0.85rem; color: var(--text-muted);
+            text-decoration: none; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 6px;
+            font-weight: 500;
+        }
+        .btn-secondary:hover { color: var(--text-secondary); }
+        .btn-secondary svg { transition: var(--transition); }
+        .btn-secondary:hover svg { transform: translateY(2px); }
+
+        .hero-trust {
+            margin-top: 72px; animation: fadeInUp 0.8s ease-out 0.65s both;
+        }
+        .hero-trust p {
+            font-size: 0.7rem; color: var(--text-dim);
+            text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .trust-logos {
+            display: flex; justify-content: center; align-items: center;
+            gap: 32px; flex-wrap: wrap; opacity: 0.3;
+        }
+        .trust-logos span {
+            font-family: 'DM Sans', sans-serif; font-size: 1rem;
+            color: var(--text-secondary); white-space: nowrap;
+            font-weight: 500; letter-spacing: -0.01em;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── SECTIONS ── */
+        section { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+        .section-header {
+            text-align: center; margin-bottom: 64px;
+        }
+        .section-label {
+            font-size: 0.7rem; font-weight: 600; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 0.16em; margin-bottom: 16px;
+        }
+        .section-title {
+            font-family: 'DM Sans', sans-serif;
+            font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700;
+            line-height: 1.12; letter-spacing: -0.025em; margin-bottom: 16px;
+        }
+        .section-subtitle {
+            font-size: 1rem; color: var(--text-secondary); max-width: 520px;
+            margin: 0 auto; font-weight: 400; line-height: 1.7;
+        }
+
+        /* ── PROBLEM ── */
+        .problem-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .problem-card {
+            background: var(--bg-card); 
+            border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 36px 32px;
+            transition: var(--transition); position: relative; overflow: hidden;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+        }
+        .problem-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(168,146,110,0.15), transparent);
+            opacity: 0; transition: var(--transition);
+        }
+        .problem-card:hover { 
+            border-color: var(--border-hover); 
+            background: var(--bg-card-hover);
+            transform: translateY(-3px);
+        }
+        .problem-card:hover::before { opacity: 1; }
+        .problem-card .icon-wrap {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--accent-soft); 
+            display: flex; align-items: center;
+            justify-content: center; margin-bottom: 20px;
+            border: 1px solid var(--accent-border);
+        }
+        .problem-card .icon-wrap svg {
+            width: 18px; height: 18px; color: var(--accent);
+        }
+
+        .problem-card h3 {
+            font-size: 1rem; font-weight: 600; margin-bottom: 10px;
+            color: var(--text-primary); letter-spacing: -0.01em;
+            line-height: 1.4;
+        }
+        .problem-card p {
+            font-size: 0.85rem; color: var(--text-secondary); line-height: 1.65;
+            margin-top: auto;
+        }
+        .problem-card .stat {
+            font-family: 'DM Sans', sans-serif; font-size: 2.4rem;
+            color: var(--accent); margin-bottom: 14px; line-height: 1;
+            font-weight: 700; letter-spacing: -0.03em;
+        }
+        /* Cards naturally flow 2x2 now */
+
+        /* ── SOLUTION ── */
+        .solution-bg { background: var(--bg-secondary); }
+        .solution-steps {
+            display: flex; flex-direction: column; gap: 0;
+            max-width: 720px; margin: 0 auto;
+        }
+        .step {
+            display: flex; gap: 24px; padding: 32px 0;
+            border-bottom: 1px solid var(--border); align-items: flex-start;
+            opacity: 0; transform: translateY(16px);
+        }
+        .step:last-child { border-bottom: none; }
+        .step-num {
+            flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px;
+            background: var(--accent-soft); border: 1px solid var(--accent-border);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'DM Sans', sans-serif; font-size: 1rem;
+            color: var(--accent); font-weight: 700;
+        }
+        .step-content h3 {
+            font-size: 1.05rem; font-weight: 600; margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+        .step-content p {
+            font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65;
+        }
+
+        /* ── BENEFITS ── */
+        .benefits-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .benefit-card {
+            background: var(--bg-card); 
+            border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 28px;
+            transition: var(--transition);
+        }
+        .benefit-card:hover {
+            border-color: var(--border-hover); 
+            background: var(--bg-card-hover);
+            transform: translateY(-3px);
+        }
+        .benefit-card .check {
+            width: 24px; height: 24px; border-radius: 7px;
+            background: var(--success-soft); 
+            display: flex;
+            align-items: center; justify-content: center; margin-bottom: 16px;
+            border: 1px solid rgba(126, 191, 142, 0.15);
+        }
+        .benefit-card .check svg { width: 12px; height: 12px; color: var(--success); }
+        .benefit-card h3 {
+            font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;
+            letter-spacing: -0.01em; line-height: 1.4;
+        }
+        .benefit-card p {
+            font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6;
+        }
+
+        /* ── PRICING ── */
+        .pricing-bg { background: var(--bg-secondary); }
+        .pricing-card {
+            max-width: 480px; margin: 0 auto; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 44px 36px; text-align: center; position: relative;
+            overflow: hidden;
+        }
+        .pricing-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+        .pricing-card .price-label {
+            font-size: 0.7rem; font-weight: 600; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 14px;
+        }
+        .pricing-card .price {
+            font-family: 'DM Sans', sans-serif; font-size: 3.6rem;
+            color: var(--text-primary); line-height: 1; margin-bottom: 8px;
+            font-weight: 700; letter-spacing: -0.03em;
+        }
+        .pricing-card .price span {
+            font-family: 'Inter', sans-serif; font-size: 1rem;
+            color: var(--text-muted); font-weight: 500;
+        }
+        .pricing-card .price-note {
+            font-size: 0.8rem; color: var(--text-muted); margin-bottom: 32px;
+        }
+        .pricing-features {
+            text-align: left; margin-bottom: 32px;
+        }
+        .pricing-features li {
+            list-style: none; display: flex; align-items: flex-start; gap: 12px;
+            padding: 9px 0; font-size: 0.84rem; color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .pricing-features li:last-child { border-bottom: none; }
+        .pricing-features li svg {
+            flex-shrink: 0; width: 16px; height: 16px; color: var(--accent);
+            margin-top: 2px;
+        }
+        .pricing-features li strong { color: var(--text-primary); font-weight: 500; }
+
+        /* ── FAQ ── */
+        .faq-list { max-width: 720px; margin: 0 auto; }
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .faq-question {
+            width: 100%; background: none; border: none; color: var(--text-primary);
+            font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 500;
+            text-align: left; padding: 22px 0; cursor: pointer; display: flex;
+            justify-content: space-between; align-items: center; gap: 16px;
+            letter-spacing: -0.01em;
+        }
+        .faq-question:hover { color: var(--accent); }
+        .faq-icon {
+            flex-shrink: 0; width: 20px; height: 20px; display: flex;
+            align-items: center; justify-content: center;
+            transition: var(--transition); color: var(--text-muted);
+        }
+        .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); }
+        .faq-answer {
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 300px; padding-bottom: 22px;
+        }
+        .faq-answer p {
+            font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7;
+        }
+
+        /* ── TESTIMONIALS ── */
+        .testimonials-bg { background: var(--bg-secondary); }
+        .testimonial-card {
+            max-width: 680px; margin: 0 auto; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 36px; position: relative;
+        }
+        .testimonial-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(168,146,110,0.1), transparent);
+        }
+        .testimonial-text {
+            font-family: 'DM Sans', sans-serif; font-size: 1.15rem;
+            font-style: italic; line-height: 1.55; color: var(--text-primary);
+            margin-bottom: 24px; position: relative; z-index: 1;
+            font-weight: 500;
+        }
+        .testimonial-author {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .author-avatar {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: var(--accent-soft); display: flex;
+            align-items: center; justify-content: center;
+            font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+            color: var(--accent); font-weight: 700;
+            border: 1px solid var(--accent-border);
+        }
+        .author-info h4 {
+            font-size: 0.85rem; font-weight: 600; color: var(--text-primary);
+            margin-bottom: 1px;
+        }
+        .author-info p {
+            font-size: 0.75rem; color: var(--text-muted);
+        }
+
+        /* ── FINAL CTA ── */
+        .final-cta {
+            text-align: center; padding: 120px 24px;
+            position: relative; overflow: hidden;
+        }
+        .final-cta::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px; height: 600px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(168,146,110,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .final-cta h2 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700;
+            line-height: 1.12; margin-bottom: 16px; position: relative;
+            letter-spacing: -0.025em;
+        }
+        .final-cta p {
+            font-size: 1rem; color: var(--text-secondary);
+            max-width: 460px; margin: 0 auto 36px; position: relative;
+            line-height: 1.7;
+        }
+        .final-cta .btn-primary { position: relative; }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border); padding: 40px 24px;
+            text-align: center;
+        }
+        footer p {
+            font-size: 0.78rem; color: var(--text-muted);
+        }
+        footer .logo-footer {
+            font-family: 'DM Sans', sans-serif; font-size: 1.2rem;
+            color: var(--text-primary); margin-bottom: 12px; display: inline-block;
+            font-weight: 700; letter-spacing: -0.02em;
+        }
+        footer .logo-footer span { color: var(--accent); }
+
+        /* ── REVEAL ANIMATIONS ── */
+        .reveal {
+            opacity: 0; transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .hero { padding: 110px 20px 60px; }
+            .hero h1 { font-size: 1.9rem; }
+            section { padding: 72px 20px; }
+            .problem-grid { grid-template-columns: 1fr; max-width: 100%; }
+            .benefits-grid { grid-template-columns: 1fr; max-width: 100%; }
+            .pricing-card { padding: 32px 24px; }
+            .pricing-card .price { font-size: 2.8rem; }
+            .testimonial-card { padding: 28px 20px; }
+            .testimonial-text { font-size: 1rem; }
+            .step { flex-direction: column; gap: 14px; }
+            nav { padding: 16px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav id="navbar">
+        <a href="#" class="logo">Vant<span>i</span>x</a>
+        <a href="#final-cta" class="nav-cta">Réserver un appel</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            Saison d'inscription 2026/2027
+        </div>
+        <h1>
+            Ce parent qui clique sur votre pub à <em>minuit</em> ne reviendra pas demain matin.
+        </h1>
+        <p class="hero-sub">
+            Vantix déploie un agent IA qui répond instantanément à chaque message venant de vos publicités Meta — jour, nuit, week-end. Qualification et prise de rendez-vous automatiques.
+        </p>
+        <div class="hero-offer-bar">
+            <div class="offer-pill"><strong>1 200 DH</strong> tout compris</div>
+            <div class="offer-pill">Opérationnel en <strong>moins de 3 jours</strong></div>
+            <div class="offer-pill">Couverture <strong>6 semaines</strong></div>
+        </div>
+        <div class="hero-cta-group">
+            <a href="#final-cta" class="btn-primary">
+                Voir l'agent répondre à une vraie question
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#solution" class="btn-secondary">
+                Comment ça marche
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </a>
+        </div>
+        <div class="hero-trust">
+            <p>Conçu pour les écoles qui investissent sur Meta</p>
+            <div class="trust-logos">
+                <span>Écoles Privées</span>
+                <span>Centres de Formation</span>
+                <span>Instituts Spécialisés</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section id="problem">
+        <div class="section-header reveal">
+            <div class="section-label">Le problème</div>
+            <h2 class="section-title">Chaque lead ignoré est une inscription qui part ailleurs</h2>
+            <p class="section-subtitle">Pendant la saison d'inscription, le temps de réponse est tout. Un parent patiente 2 minutes — pas 2 jours.</p>
+        </div>
+        <div class="problem-grid">
+            <div class="problem-card reveal">
+                <div class="stat">60%+</div>
+                <h3>Des leads jamais rappelés</h3>
+                <p>Les messages s'accumulent dans Messenger et Instagram. Le personnel est débordé par les inscriptions en présentiel, les appels et la paperasse.</p>
+            </div>
+            <div class="problem-card reveal">
+                <div class="icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <h3>Le parent part en 2 minutes</h3>
+                <p>Sans réponse immédiate, il clique sur la pub de l'école concurrente juste en dessous. Votre budget pub finance leur croissance.</p>
+            </div>
+            <div class="problem-card reveal">
+                <div class="icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </div>
+                <h3>Une saison non renouvelable</h3>
+                <p>Ce qui n'est pas capté pendant ces 6 semaines est perdu jusqu'à l'année prochaine. Pas de seconde chance.</p>
+            </div>
+            <div class="problem-card reveal">
+                <div class="icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <h3>Chaque lead perdu = budget gaspillé</h3>
+                <p>Vous payez pour attirer ce parent. S'il s'échappe, c'est de l'argent investi pour rien. Une seule inscription manquée coûte plus cher que notre solution.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLUTION -->
+    <section id="solution" class="solution-bg">
+        <div class="section-header reveal">
+            <div class="section-label">La solution</div>
+            <h2 class="section-title">Un agent IA qui travaille quand vous dormez</h2>
+            <p class="section-subtitle">Branché directement sur vos publicités Meta. Zéro maintenance. Zéro complexité technique.</p>
+        </div>
+        <div class="solution-steps">
+            <div class="step reveal">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h3>Un parent clique sur votre pub Meta</h3>
+                    <p>Il envoie un message via Messenger, Instagram ou WhatsApp — comme il le ferait naturellement. Aucun changement de comportement requis.</p>
+                </div>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h3>L'agent répond en quelques secondes</h3>
+                    <p>Jour, nuit, week-end. Avec le ton exact de votre école — chaleureux, professionnel, jamais robotique. Pas de menus rigides, une vraie conversation.</p>
+                </div>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h3>Qualification intelligente du parent</h3>
+                    <p>Niveau scolaire de l'enfant, quartier, budget, dates de disponibilité pour une visite — l'agent pose les bonnes questions de manière fluide.</p>
+                </div>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h3>Rendez-vous pris automatiquement</h3>
+                    <p>Le créneau est réservé directement dans l'agenda de l'école. Le lead est enregistré dans votre base CRM. L'humain n'a plus qu'à accueillir le parent.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section id="benefits">
+        <div class="section-header reveal">
+            <div class="section-label">Résultats concrets</div>
+            <h2 class="section-title">Ce que vous gagnez, pas ce que vous achetez</h2>
+            <p class="section-subtitle">On ne vend pas un logiciel. On vend des inscriptions capturées qui sinon s'échapperaient.</p>
+        </div>
+        <div class="benefits-grid">
+            <div class="benefit-card reveal">
+                <div class="check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3>Zéro lead perdu à cause du temps de réponse</h3>
+                <p>Chaque parent reçoit une réponse en moins de quelques secondes, même à 23h un dimanche. Votre école paraît aussi réactive qu'un grand groupe scolaire.</p>
+            </div>
+            <div class="benefit-card reveal">
+                <div class="check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3>Votre personnel se concentre sur l'essentiel</h3>
+                <p>Pas de messages à trier, pas de DM à répondre. L'agent qualifie et prend RDV. Votre équipe accueille les parents et finalise les inscriptions.</p>
+            </div>
+            <div class="benefit-card reveal">
+                <div class="check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3>ROI immédiat sur votre budget pub</h3>
+                <p>Chaque dirham dépensé en publicité Meta est optimisé. Plus de leads qui s'évaporent dans le néant. Une seule inscription en plus rentabilise l'investissement.</p>
+            </div>
+            <div class="benefit-card reveal">
+                <div class="check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3>Base de leads organisée automatiquement</h3>
+                <p>Tous les contacts qualifiés sont enregistrés dans un CRM structuré (Airtable). Plus rien ne se perd dans les conversations éparpillées.</p>
+            </div>
+            <div class="benefit-card reveal">
+                <div class="check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3>Ton personnalisé à votre école</h3>
+                <p>L'agent adopte le vocabulaire, le style et les informations exactes de votre établissement. Les parents ne devinent pas qu'ils parlent à une IA.</p>
+            </div>
+            <div class="benefit-card reveal">
+                <div class="check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h3>Zéro maintenance de votre côté</h3>
+                <p>Tout est géré par Vantix : configuration, surveillance, ajustements. Vous n'avez rien à installer, rien à apprendre, rien à surveiller.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="pricing-bg">
+        <div class="section-header reveal">
+            <div class="section-label">L'offre</div>
+            <h2 class="section-title">Une solution calée sur votre saison d'inscription</h2>
+            <p class="section-subtitle">Pas d'abonnement. Pas de frais cachés. Un prix fixe pour les 6 semaines où chaque lead compte.</p>
+        </div>
+        <div class="pricing-card reveal">
+            <div class="price-label">Forfait saison d'inscription</div>
+            <div class="price">1 200 <span>DH</span></div>
+            <p class="price-note">Tout compris · Installation incluse · 6 semaines de couverture</p>
+            <ul class="pricing-features">
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Agent IA personnalisé</strong> avec le ton et les infos de votre école</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Connexion directe</strong> à vos publicités Meta (Messenger, Instagram, WhatsApp)</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Qualification automatique</strong> des leads et prise de rendez-vous</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>CRM intégré</strong> (Airtable) avec tous les leads enregistrés</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Réponses aux FAQ</strong> : frais, horaires, transport, cantine, effectifs...</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Monitoring et ajustements</strong> par Vantix pendant toute la campagne</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Mise en place en moins de 3 jours</strong> — 80% template éprouvé, 20% sur-mesure</span>
+                </li>
+            </ul>
+            <a href="#final-cta" class="btn-primary" style="width:100%; justify-content:center;">
+                Réserver mon agent pour cette saison
+            </a>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+        <div class="section-header reveal">
+            <div class="section-label">Questions fréquentes</div>
+            <h2 class="section-title">Les doutes qu'on neutralise avant qu'ils n'apparaissent</h2>
+        </div>
+        <div class="faq-list">
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Un bot ne va-t-il pas donner une mauvaise image de l'école ?
+                    <span class="faq-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    </span>
+                </button>
+                <div class="faq-answer">
+                    <p>L'agent est configuré avec <strong>le ton exact de votre école</strong> — chaleureux, professionnel, jamais robotique. Il ne propose pas de menus rigides : il tient une vraie conversation. Les parents ne devinent pas qu'ils parlent à une IA, et surtout, ils apprécient d'avoir une réponse immédiate plutôt qu'un silence de 48 heures.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Est-ce que ça vaut le coup pour une seule saison ?
+                    <span class="faq-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    </span>
+                </button>
+                <div class="faq-answer">
+                    <p>À <strong>1 200 DH</strong>, une seule inscription manquée à cause d'un lead non suivi coûte déjà plus cher. Vous dépensez déjà en publicité Meta — cette solution maximise le rendement de chaque dirham investi. C'est un coût de protection, pas une dépense.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    3 jours, c'est vraiment suffisant pour être fiable ?
+                    <span class="faq-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    </span>
+                </button>
+                <div class="faq-answer">
+                    <p>Notre modèle repose sur <strong>80% de template éprouvé</strong> (scénarios de conversation, logiques de qualification, intégrations techniques) et <strong>20% de personnalisation</strong> spécifique à votre école (ton, informations, agenda). Le socle est déjà solide — on adapte, on ne construit pas de zéro.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    On ne va pas perdre le contact humain avec les parents ?
+                    <span class="faq-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    </span>
+                </button>
+                <div class="faq-answer">
+                    <p>L'agent <strong>qualifie et prend rendez-vous</strong> — c'est tout. Le contact humain intervient au moment le plus important : la visite de l'école et l'inscription finale. L'IA ne remplace pas votre équipe, elle la libère des tâches répétitives pour qu'elle se concentre sur ce qui compte vraiment.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Et côté technique, on doit gérer quoi ?
+                    <span class="faq-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    </span>
+                </button>
+                <div class="faq-answer">
+                    <p><strong>Absolument rien.</strong> Tout est géré par Vantix : configuration initiale, connexion à vos pubs Meta, surveillance en temps réel, ajustements si besoin. Vous recevez simplement les notifications de rendez-vous et accédez à votre base de leads. Zéro maintenance, zéro formation technique requise.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials-bg">
+        <div class="section-header reveal">
+            <div class="section-label">Témoignages</div>
+            <h2 class="section-title">Ce qu'en disent les premiers utilisateurs</h2>
+        </div>
+        <div class="testimonial-card reveal">
+            <p class="testimonial-text">
+                "Avant, on perdait des parents parce qu'on ne répondait pas assez vite sur Instagram. Maintenant, chaque message reçoit une réponse en quelques secondes. L'agent pose les bonnes questions et les RDV arrivent directement dans notre agenda. Bsahtek l'équipe Vantix, c'est exactement ce qu'on cherchait."
+            </p>
+            <div class="testimonial-author">
+                <div class="author-avatar">S</div>
+                <div class="author-info">
+                    <h4>Samira B.</h4>
+                    <p>Directrice, École Privée — Casablanca</p>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card reveal" style="margin-top: 20px;">
+            <p class="testimonial-text">
+                "On hésitait parce qu'on pensait qu'un bot ferait cheap. Mais quand on a vu la démo avec le ton de notre école, on a été bluffés. Les parents ne voient pas la différence, et nous on gagne un temps fou. Pour 1 200 DH, c'est un no-brainer."
+            </p>
+            <div class="testimonial-author">
+                <div class="author-avatar">K</div>
+                <div class="author-info">
+                    <h4>Karim T.</h4>
+                    <p>Responsable Marketing, Institut de Formation — Rabat</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta" id="final-cta">
+        <h2 class="reveal">Envoyez-nous une question qu'un parent vous a posée cette semaine</h2>
+        <p class="reveal">On vous montre la réponse de l'agent sous 24h. Sans engagement.</p>
+        <div class="reveal">
+            <a href="https://wa.me/212775369380?text=Bonjour%20Mohammed%2C%20j'aimerais%20demander%20une%20démo%20gratuite%20pour%20mon%20école." target="_blank" class="btn-primary" style="font-size: 0.95rem; padding: 16px 40px;">
+                Demander ma démo gratuite
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+        </div>
+        <p class="reveal" style="margin-top: 24px; font-size: 0.8rem; color: var(--text-muted);">
+            Ou envoyez-nous un message direct sur WhatsApp —
+            <a href="https://wa.me/212775369380" target="_blank" style="color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border);">+212 7 75 36 93 80</a>
+        </p>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="logo-footer">Vant<span>i</span>x</div>
+        <p>Agent IA pour écoles privées au Maroc · Saison d'inscription 2026/2027</p>
+        <p style="margin-top: 6px;"><a href="https://wa.me/212775369380" target="_blank" style="color: var(--accent); text-decoration: none;">+212 7 75 36 93 80</a> · Casablanca, Maroc</p>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Scroll reveal
+        const revealEls = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        revealEls.forEach(el => observer.observe(el));
+
+        // Step reveal with stagger
+        const steps = document.querySelectorAll('.step');
+        const stepObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, i * 120);
+                }
+            });
+        }, { threshold: 0.15 });
+        steps.forEach(step => stepObserver.observe(step));
+
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = btn.parentElement;
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+                if (!isActive) item.classList.add('active');
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
